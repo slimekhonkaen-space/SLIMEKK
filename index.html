@@ -203,6 +203,44 @@ const GROUPS = [
           'ชั้นหินให้น้ำคำตากล้า': '#c9f4a2',
           'ชั้นหินให้น้ำนาหว้า (ภูทอกตอนล่าง)': '#ebbf55',
         }
+      },// <-- ต้องเติมจุลภาคตรงนี้
+
+
+      // ===== เพิ่มใหม่: ลุ่มน้ำหลัก =====
+
+      { id: 'mbasin', file: 'layers/mbasin.js', type: 'polygon', z: 5,
+
+        legend: 'ลุ่มน้ำหลัก',
+
+        fillColor: '#4fc3f7',      // สีพื้น
+
+        fillOpacity: 0.3,          // ความทึบ 0-1
+
+        color: '#0277bd',          // สีขอบ
+
+        width: 1.5,                // ความหนาขอบ (0 = ไม่มีขอบ)
+
+        labelField: 'MBASIN_T'    // แก้เป็นชื่อคอลัมน์จริงของคุณ
+
+      },
+
+
+      // ===== เพิ่มใหม่: ลุ่มน้ำสาขา =====
+
+      { id: 'sbasin', file: 'layers/sbasin.js', type: 'polygon', z: 6,
+
+        legend: 'ลุ่มน้ำสาขา',
+
+        fillColor: '#81c784',
+
+        fillOpacity: 0.3,
+
+        color: '#2e7d32',
+
+        width: 1,
+
+        labelField: 'SB_NAME_T'    // แก้เป็นชื่อคอลัมน์จริงของคุณ
+
       }
     ]
   }
