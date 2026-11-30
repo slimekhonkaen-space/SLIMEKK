@@ -205,6 +205,13 @@ const GROUPS = [
         }
       },// <-- ต้องเติมจุลภาคตรงนี้
 
+      { id: 'stream', file: 'layers/stream.js', type: 'line', z: 45,
+        legend: 'ลำน้ำ',
+        color: '#1e88e5',   // สีเส้น
+        width: 2          // ความหนาเส้น
+      },
+
+
 
       // ===== เพิ่มใหม่: ลุ่มน้ำหลัก =====
 
@@ -219,6 +226,7 @@ const GROUPS = [
         color: '#0277bd',          // สีขอบ
 
         width: 3,                // ความหนาขอบ (0 = ไม่มีขอบ)
+        labelColor: '#000000',
 
         labelField: 'MBASIN_T'    // แก้เป็นชื่อคอลัมน์จริงของคุณ
 
@@ -234,10 +242,11 @@ const GROUPS = [
         fillColor: '#81c784',
 
         fillOpacity: 0.3,
-
+    
         color: '#2e7d32',
 
         width: 2,
+        labelColor: '#000000',
 
         labelField: 'SB_NAME_T'    // แก้เป็นชื่อคอลัมน์จริงของคุณ
 
@@ -425,7 +434,7 @@ function buildOverlays(s, geo) {
           })));
         }
 
-        if (text && cfg.type !== 'category') {
+        if (text) {
           const best = polys.map(pg => ringInfo(pg[0])).sort((a, b) => b.area - a.area)[0];
           out.push(new longdo.Marker(toLoc(best.center), {
             clickable: false,
@@ -504,6 +513,9 @@ function symbolHtml(cfg) {
     return `<span style="width:14px;height:12px;border:${w > 0 ? 2 : 0}px solid ${cfg.color || cfg.fillColor};
             background:${rgba(cfg.fillColor || cfg.color, cfg.fillOpacity ?? 0.4)}"></span>`;
   }
+  if (cfg.type === 'line')
+    return `<span style="width:16px;height:0;border-top:${Math.max(cfg.width || 2, 2)}px solid ${cfg.color}"></span>`;
+
   return `<span style="width:14px;height:12px;border:1px solid #666;
           background:linear-gradient(90deg,${PALETTE[0]} 33%,${PALETTE[1]} 33% 66%,${PALETTE[2]} 66%)"></span>`;
 }
