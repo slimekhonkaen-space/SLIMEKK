@@ -1,4 +1,4 @@
-var json_stream = 
+var json_sbasin = 
 {
 "type": "FeatureCollection",
 "name": "sbasin_v2",
