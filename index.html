@@ -50,7 +50,7 @@
               text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
   .pin.poly .lbl { top: -8px; color: #b71c1c; }
     /* label ตามแนวเส้นลำน้ำ */
-  .pin .lbl.ln { top: 0; font-style: italic; font-weight: bold; color: #0d47a1; }
+  .pin .lbl.ln { top: 2; font-style: italic; font-weight: bold; color: #0d47a1; }
 
 </style>
 </head>
@@ -215,9 +215,9 @@ const GROUPS = [
         labelField: 'HY_LNAME',    // คอลัมน์ชื่อลำน้ำ (แก้ให้ตรงกับข้อมูล)
         labelColor: '#0d47a1',   // สีตัวอักษร
         labelSize: 12,           // ขนาดตัวอักษร (px)
-        labelEvery: 3,           // แสดงซ้ำทุก 3 กม. (0 = แสดงครั้งเดียวกลางเส้น)
+        labelEvery: 5,           // แสดงซ้ำทุก 3 กม. (0 = แสดงครั้งเดียวกลางเส้น)
         labelMinLength: 0.5,     // ไม่แสดง label บนเส้นที่สั้นกว่า 0.5 กม.
-        labelMinZoom: 12         // แสดง label เมื่อซูมระดับ 12 ขึ้นไป
+        labelMinZoom: 13         // แสดง label เมื่อซูมระดับ 12 ขึ้นไป
       },
       
 
