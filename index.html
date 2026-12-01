@@ -49,6 +49,9 @@
               font-size: 12px; font-weight: bold; color: #222;
               text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
   .pin.poly .lbl { top: -8px; color: #b71c1c; }
+    /* label ตามแนวเส้นลำน้ำ */
+  .pin .lbl.ln { top: 0; font-style: italic; font-weight: bold; color: #0d47a1; }
+
 </style>
 </head>
 <body onload="init()">
@@ -207,11 +210,16 @@ const GROUPS = [
 
       { id: 'stream', file: 'layers/stream.js', type: 'line', z: 45,
         legend: 'ลำน้ำ',
-        color: '#1e88e5',   // สีเส้น
-        width: 2          // ความหนาเส้น
+        color: '#1e88e5',        // สีเส้น
+        width: 2,              // ความหนาเส้น
+        labelField: 'HY_LNAME',    // คอลัมน์ชื่อลำน้ำ (แก้ให้ตรงกับข้อมูล)
+        labelColor: '#0d47a1',   // สีตัวอักษร
+        labelSize: 12,           // ขนาดตัวอักษร (px)
+        labelEvery: 3,           // แสดงซ้ำทุก 3 กม. (0 = แสดงครั้งเดียวกลางเส้น)
+        labelMinLength: 0.5,     // ไม่แสดง label บนเส้นที่สั้นกว่า 0.5 กม.
+        labelMinZoom: 12         // แสดง label เมื่อซูมระดับ 12 ขึ้นไป
       },
-
-
+      
 
       // ===== เพิ่มใหม่: ลุ่มน้ำหลัก =====
 
@@ -382,7 +390,57 @@ function polyStyle(cfg, s, p) {
   const line = width > 0 ? (cfg.color || (isCat ? '#3c3c3c' : fill)) : null;
   return { fill, opacity, width, line };
 }
+// สร้าง label ที่หมุนตามแนวเส้น
+function lineLabels(line, cfg, text) {
+  const R = Math.PI / 180, n = line.length;
+  if (n < 2) return [];
 
+  // ระยะสะสมตามเส้น (กม.)
+  const km = [0];
+  for (let i = 1; i < n; i++) {
+    const dx = (line[i][0] - line[i - 1][0]) * 111.32 * Math.cos(line[i][1] * R);
+    const dy = (line[i][1] - line[i - 1][1]) * 110.57;
+    km.push(km[i - 1] + Math.hypot(dx, dy));
+  }
+  const total = km[n - 1];
+  if (!total || total < (cfg.labelMinLength || 0)) return [];
+
+  // หาพิกัดที่ระยะ d กม. จากต้นเส้น
+  const at = d => {
+    d = Math.max(0, Math.min(total, d));
+    let i = 1;
+    while (i < n - 1 && km[i] < d) i++;
+    const f = km[i] > km[i - 1] ? (d - km[i - 1]) / (km[i] - km[i - 1]) : 0;
+    return [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * f,
+            line[i - 1][1] + (line[i][1] - line[i - 1][1]) * f];
+  };
+  const mercY = lat => Math.log(Math.tan(Math.PI / 4 + lat * R / 2)) / R;
+
+  const count = cfg.labelEvery > 0 ? Math.max(1, Math.floor(total / cfg.labelEvery)) : 1;
+  const step = total / count;
+  const w = Math.min(step * 0.25, 0.3);   // ช่วงที่ใช้คำนวณมุม ทำให้ label ไม่บิดตามโค้งเล็กๆ
+  const out = [];
+
+  for (let k = 0; k < count; k++) {
+    const d = (k + 0.5) * step;
+    const p = at(d), a1 = at(d - w), a2 = at(d + w);
+    let ang = Math.atan2(-(mercY(a2[1]) - mercY(a1[1])), a2[0] - a1[0]) / R;
+    if (ang > 90) ang -= 180;      // กันตัวอักษรกลับหัว
+    if (ang < -90) ang += 180;
+
+    const style = `transform:translate(-50%,-50%) rotate(${ang.toFixed(1)}deg);` +
+      (cfg.labelColor ? `color:${cfg.labelColor};` : '') +
+      (cfg.labelSize ? `font-size:${cfg.labelSize}px;` : '');
+    const opt = {
+      clickable: false,
+      icon: { html: `<div class="pin"><span class="lbl ln" style="${style}">${esc(text)}</span></div>`,
+              offset: { x: 0, y: 0 } }
+    };
+    if (cfg.labelMinZoom) opt.visibleRange = { min: cfg.labelMinZoom, max: 22 };
+    out.push(new longdo.Marker(toLoc(p), opt));
+  }
+  return out;
+}
 function buildOverlays(s, geo) {
   const cfg = s.cfg, out = [];
 
@@ -413,9 +471,13 @@ function buildOverlays(s, geo) {
         })));
 
       } else if (t === 'LineString' || t === 'MultiLineString') {
-        (t === 'LineString' ? [C] : C).forEach(l => out.push(new longdo.Polyline(l.map(toLoc), {
-          title: cfg.legend, detail, lineColor: cfg.color || '#e66101', lineWidth: cfg.width || 2
-        })));
+        (t === 'LineString' ? [C] : C).forEach(l => {
+          out.push(new longdo.Polyline(l.map(toLoc), {
+            title: cfg.legend, detail, lineColor: cfg.color || '#e66101', lineWidth: cfg.width || 2
+          }));
+          if (text) out.push(...lineLabels(l, cfg, text));   // label ตามแนวเส้น
+        });
+
 
       } else if (t === 'Polygon' || t === 'MultiPolygon') {
         const polys = t === 'Polygon' ? [C] : C;
